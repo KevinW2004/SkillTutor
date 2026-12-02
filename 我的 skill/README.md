@@ -26,8 +26,18 @@
 - [研究依据](wkw-paper-writing/reference/research-notes.md)：论文出处与关键比较结果。
 - [ZIP 下载](wkw-paper-writing.zip) / [Skill 分发包](wkw-paper-writing.skill)：包含完整技能目录，二者内容一致。
 
+## Paper Researcher
+
+中文学术论文解读、引用图景分析与领域引用树探索技能。基于 [pengbo807/Paper-Researcher](https://github.com/pengbo807/Paper-Researcher) 改造为内置本地 CLI 脚本版本，通过 `uv run` 直接执行，无需额外配置 MCP，便于跨 Agent 工具复用。
+
+- [技能主入口](paper-researcher/SKILL.md)：模式选择（论文介绍 / 引用图景 / 领域引用树）。
+- [论文介绍](paper-researcher/references/paper-reading.md)：按结构逐节讲清论文、实验条件与模拟审稿。
+- [引用图景](paper-researcher/references/citation-landscape.md)：全量引用扫描、严格 Top-K 与本地归档二次过滤。
+- [领域引用树](paper-researcher/references/field-exploration.md)：有界最佳优先引用扩展，发现领域核心论文。
+- [本地脚本](paper-researcher/scripts/semantic_scholar.py)：支持 `count`、`citing`、`top-citing`、`query-saved`、`explore` 子命令（可选通过环境变量 `SEMANTIC_SCHOLAR_API_KEY` 提升限流配额，`PAPER_RESEARCHER_ARCHIVE_DIR` 自定义本地归档目录）。
+
 ## 使用
 
-将选用的 `lcc-paper-writing/` 或 `wkw-paper-writing/` 整个目录复制到目标工具的技能目录，例如项目的 `.agents/skills/` 或 `.claude/skills/`。支持技能名称调用的工具可使用 `$lcc-paper-writing` 或 `$wkw-paper-writing`。复制目录时保留 `reference/` 和 `agents/`。
+将选用的 `lcc-paper-writing/`、`wkw-paper-writing/` 或 `paper-researcher/` 整个目录复制到目标工具的技能目录，例如项目的 `.agents/skills/` 或 `.claude/skills/`。支持技能名称调用的工具可使用 `$lcc-paper-writing`、`$wkw-paper-writing` 或 `$paper-researcher`。复制目录时保留 `reference/`（或 `references/`）、`scripts/` 和 `agents/`。
 
 两个技能均包含各自所需的写作指引与参考，可以独立使用。编译、联网查证和绘图使用目标宿主或论文项目已有的工具与模板。

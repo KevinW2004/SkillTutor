@@ -15,6 +15,11 @@
 
 - [LCC Paper Writing](<我的 skill/README.md>)：可独立迁移的论文写作与修稿工作流，覆盖全文主线、作者授权、读者理解、实验故事、图表、润色与 LaTeX 编辑。
 - [WKW Paper Writing](<我的 skill/wkw-paper-writing/SKILL.md>)：结合写作与 AI 审稿研究，改善贡献和证据的表达，并提供可选的读后复述检查。
+- [Paper Researcher](<我的 skill/paper-researcher/SKILL.md>)：中文论文解读、全量引用图景分析与领域引用树探索技能，基于 [pengbo807/Paper-Researcher](https://github.com/pengbo807/Paper-Researcher) 改为内置 `uv run` 本地脚本（免 MCP 配置）。
+
+## 📖 推荐阅读
+
+- [Learn Harness Engineering (WalkingLabs)](https://walkinglabs.github.io/learn-harness-engineering/)：系统讲解 Harness Engineering——围绕 AI 编程智能体构建指令、工具、环境、状态与反馈闭环的开源课程与模板库。
 
 ## 📚 来源
 
