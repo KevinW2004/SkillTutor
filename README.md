@@ -16,6 +16,7 @@
 - [LCC Paper Writing](<我的 skill/README.md>)：可独立迁移的论文写作与修稿工作流，覆盖全文主线、作者授权、读者理解、实验故事、图表、润色与 LaTeX 编辑。
 - [WKW Paper Writing](<我的 skill/wkw-paper-writing/SKILL.md>)：结合写作与 AI 审稿研究，改善贡献和证据的表达，并提供可选的读后复述检查。
 - [Paper Researcher](<我的 skill/paper-researcher/SKILL.md>)：中文论文解读、全量引用图景分析与领域引用树探索技能，基于 [pengbo807/Paper-Researcher](https://github.com/pengbo807/Paper-Researcher) 改为内置 `uv run` 本地脚本（免 MCP 配置）。
+- [My Agent Memory](<我的 skill/my-agent-memory/README.md>)：跨 Agent 渐进式共享记忆系统（`~/.agents/memory/`），含 Skill、Codex v2 模板、Antigravity Hooks 与 0-token 门控 Auto-Dream 整套脚本。
 
 ## 📖 推荐阅读
 

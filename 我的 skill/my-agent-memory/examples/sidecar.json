@@ -1,0 +1,23 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Shanghai 0 * * * *",
+    "python3",
+    "<HOME>/.agents/memory/scripts/dream_gate.py"
+  ],
+  "restart_policy": "always",
+  "display_name": "Auto-Dream Memory",
+  "description": "Every hour (Asia/Shanghai), runs a 0-token local gatekeeper that launches an Auto-Dream memory consolidation on the flash tier when >=24h elapsed AND (>=5 new sessions OR >=1 long session grew >=50KB OR new ad-hoc notes), or as a 7-day catch-up after sleep/downtime.",
+  "agent_permissions": {
+    "workspace_uris": [
+      "file://<HOME>/.agents/memory"
+    ],
+    "access_grants": [
+      "command(python3 <HOME>/.agents/memory/scripts/dream_prepare.py)",
+      "command(python3 <HOME>/.agents/memory/scripts/dream_commit.py)",
+      "read_file(<HOME>/.agents/memory)",
+      "write_file(<HOME>/.agents/memory)",
+      "read_file(<HOME>/.agents/skills/agent-memory/SKILL.md)"
+    ]
+  }
+}

@@ -36,6 +36,16 @@
 - [领域引用树](paper-researcher/references/field-exploration.md)：有界最佳优先引用扩展，发现领域核心论文。
 - [本地脚本](paper-researcher/scripts/semantic_scholar.py)：支持 `count`、`citing`、`top-citing`、`query-saved`、`explore` 子命令（可选通过环境变量 `SEMANTIC_SCHOLAR_API_KEY` 提升限流配额，`PAPER_RESEARCHER_ARCHIVE_DIR` 自定义本地归档目录）。
 
+## My Agent Memory
+
+跨 Agent 渐进式共享长期记忆系统（本地 Git-Markdown 真相源 + `rg` 检索 + Antigravity 生命周期 Hooks + 每小时 0-token 门控 Auto-Dream），无外部依赖或重型数据库。
+
+- [架构与安装说明](my-agent-memory/README.md)：目录结构、Mermaid 架构图、一键初始化步骤、环境变量、门控策略与日常运维速查。
+- [技能主入口](my-agent-memory/SKILL.md)：渐进式检索、显式记住/纠正（`add_note.py`）与 Auto-Dream 整理流程。
+- [核心脚本](my-agent-memory/scripts/)：`session_start_hook.py`、`stop_hook.py`、`dream_gate.py`、`dream_prepare.py`、`dream_commit.py`、`add_note.py`、`search_memory.sh`。
+- [提示词模板](my-agent-memory/templates/)：Codex v2 蒸馏与归并模板及 `ad_hoc` 合并规则。
+- [配置示例](my-agent-memory/examples/)：`hooks.json` 与 `sidecar.json`（使用前将 `<HOME>` 替换为实际主目录）。
+
 ## 使用
 
 将选用的 `lcc-paper-writing/`、`wkw-paper-writing/` 或 `paper-researcher/` 整个目录复制到目标工具的技能目录，例如项目的 `.agents/skills/` 或 `.claude/skills/`。支持技能名称调用的工具可使用 `$lcc-paper-writing`、`$wkw-paper-writing` 或 `$paper-researcher`。复制目录时保留 `reference/`（或 `references/`）、`scripts/` 和 `agents/`。
