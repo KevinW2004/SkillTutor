@@ -7,7 +7,7 @@
   ],
   "restart_policy": "always",
   "display_name": "Auto-Dream Memory",
-  "description": "Every hour (Asia/Shanghai), runs a 0-token local gatekeeper that launches an Auto-Dream memory consolidation on the flash tier when >=24h elapsed AND (>=5 new sessions OR >=1 long session grew >=50KB OR new ad-hoc notes), or as a 7-day catch-up after sleep/downtime.",
+  "description": "Every hour (Asia/Shanghai), runs a 0-token local gatekeeper that launches an Auto-Dream memory consolidation on the flash tier using 3-tier gating: burst (>=24h & >=8 sessions / >=300KB growth / >=3 notes), regular (>=72h & >=5 sessions / >=50KB growth / >=1 note), or 7-day catch-up.",
   "agent_permissions": {
     "workspace_uris": [
       "file://<HOME>/.agents/memory"

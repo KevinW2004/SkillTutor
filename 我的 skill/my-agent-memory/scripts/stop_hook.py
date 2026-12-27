@@ -93,6 +93,10 @@ def main() -> None:
             return
 
         transcript_path = Path(transcript_str)
+        if transcript_path.name == "transcript_full.jsonl":
+            compact_path = transcript_path.with_name("transcript.jsonl")
+            if compact_path.is_file():
+                transcript_path = compact_path
         if not transcript_path.is_file():
             sys.stdout.write("{}")
             return

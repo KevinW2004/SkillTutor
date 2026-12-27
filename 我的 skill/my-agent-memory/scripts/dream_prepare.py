@@ -303,6 +303,10 @@ def collect_candidates(
         if cid == exclude_conv_id:
             continue
         p = Path(tpath)
+        if p.name == "transcript_full.jsonl":
+            compact = p.with_name("transcript.jsonl")
+            if compact.is_file():
+                p = compact
         if p.is_file():
             st = os.stat(p)
             candidates[cid] = {

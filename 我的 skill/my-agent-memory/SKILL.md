@@ -55,10 +55,10 @@ forget an outdated item:
 
 Can be triggered manually anytime or automatically by the `Auto-Dream Memory`
 scheduled automation (runs a 0-token hourly gatekeeper `dream_gate.py`, which
-launches a consolidation run on the `--model=flash` tier when `>=24h` elapsed
-and either `>=5` new idle sessions, `>=1` long session grew `>=50KB`, or new
-`ad_hoc` notes exist, with a 7-day catch-up gate so sleep/downtime never causes
-missed runs):
+launches a consolidation run on the `--model=flash` tier under 3-tier gating:
+burst fast-track `>=24h` with `>=8` idle sessions / `>=300KB` session growth / `>=3`
+changed `ad_hoc` notes, regular cadence `>=72h` with `>=5` idle sessions / `>=50KB`
+growth / `>=1` changed note, or a 7-day catch-up gate):
 
 1. **Prepare bundle** (cleans new Antigravity transcripts, hardlinks any new Codex v2 files,
    computes `phase2_workspace_diff.md`):

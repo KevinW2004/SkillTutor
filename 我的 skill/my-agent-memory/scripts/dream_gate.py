@@ -7,12 +7,12 @@ this script runs cheaply every hour (<15ms, 0 LLM tokens) and launches an
 `agentapi new-conversation --model=flash` Dream run whenever ANY gate opens:
 
   1. Cooldown: >= 24 hours since last committed Dream (and >= 2h since last trigger).
-  2. Trigger (any one):
-     - Gate A (Claude Code parity): >= 5 eligible idle sessions changed/new.
-     - Gate B (Long-session / note aware): >= 1 eligible idle session grew by >= 50KB
-       since last distillation (fits single long-conversation workflows), OR
-       >= 1 new/edited authoritative note under extensions/ad_hoc/notes/.
-     - Gate C (Weekly catch-up): >= 7 days since last Dream AND >= 1 eligible change.
+  2. Tiered triggers (any one):
+     - Tier 1 (Burst fast-track, >= 24h): >= 8 eligible idle sessions, OR
+       >= 1 eligible idle session grew by >= 300KB, OR >= 3 changed ad-hoc notes.
+     - Tier 2 (Regular cadence, >= 72h / 3d): >= 5 eligible idle sessions, OR
+       >= 1 eligible idle session grew by >= 50KB, OR >= 1 changed ad-hoc note.
+     - Tier 3 (Weekly catch-up, >= 7d): >= 1 eligible change (session, note, or Codex file).
 
 Idle grace: conversations modified within the last 30 minutes are skipped for
 counting so an active conversation is not distilled mid-flight.
@@ -41,12 +41,22 @@ BRAIN_DIR = Path(os.environ.get("ANTIGRAVITY_BRAIN_DIR", str(HOME / ".gemini" / 
 AGENTAPI_BIN = Path(os.environ.get("AGENTAPI_BIN", str(HOME / ".gemini" / "antigravity" / "bin" / "agentapi"))).expanduser()
 DREAM_MARKER = "[AUTO-DREAM-RUN]"
 
-COOLDOWN_SECONDS = 24 * 3600          # Min interval between Dream runs (24h)
-TRIGGER_LOCK_SECONDS = 2 * 3600       # Prevent double-launch while a run is in-flight
-WEEKLY_CATCHUP_SECONDS = 7 * 86400    # Weekly fallback catch-up (7d)
-IDLE_GRACE_SECONDS = 30 * 60          # Wait 30 min after last message before counting
-MIN_SESSIONS_GATE_A = 5               # Claude Code parity: 5+ sessions
-LONG_SESSION_DELTA_BYTES = 50 * 1024  # Single long-conversation growth >= 50KB
+COOLDOWN_SECONDS = 24 * 3600           # Hard minimum interval between Dream runs (24h)
+REGULAR_CADENCE_SECONDS = 72 * 3600    # Regular cadence interval (72h / 3d)
+TRIGGER_LOCK_SECONDS = 2 * 3600        # Prevent double-launch while a run is in-flight
+WEEKLY_CATCHUP_SECONDS = 7 * 86400     # Weekly fallback catch-up (7d)
+IDLE_GRACE_SECONDS = 30 * 60           # Wait 30 min after last message before counting
+
+# Tier 1: Burst fast-track (>= 24h)
+BURST_MIN_SESSIONS = 8
+BURST_SESSION_DELTA_BYTES = 300 * 1024
+BURST_MIN_NOTES = 3
+
+# Tier 2: Regular cadence (>= 72h)
+REGULAR_MIN_SESSIONS = 5
+REGULAR_SESSION_DELTA_BYTES = 50 * 1024
+REGULAR_MIN_NOTES = 1
+
 SCAN_RECENT_DAYS = 14
 
 DREAM_PROMPT = (
@@ -135,15 +145,37 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def is_dream_transcript(transcript_path: Path) -> bool:
+def normalize_transcript_path(path: Path) -> Path:
+    if path.name == "transcript_full.jsonl":
+        compact = path.with_name("transcript.jsonl")
+        if compact.is_file():
+            return compact
+    return path
+
+
+def is_dream_or_subagent_transcript(transcript_path: Path) -> bool:
     try:
         with transcript_path.open("r", encoding="utf-8", errors="ignore") as f:
-            for _ in range(6):
+            first_is_system = False
+            saw_user_input = False
+            for idx in range(12):
                 line = f.readline()
                 if not line:
                     break
                 if DREAM_MARKER in line:
                     return True
+                try:
+                    obj = json.loads(line)
+                except Exception:
+                    continue
+                stype = str(obj.get("type") or "")
+                source = str(obj.get("source") or "")
+                if idx == 0 and stype == "SYSTEM_MESSAGE" and source == "SYSTEM":
+                    first_is_system = True
+                if stype == "USER_INPUT" or source == "USER_EXPLICIT":
+                    saw_user_input = True
+            if first_is_system and not saw_user_input:
+                return True
     except OSError:
         return True
     return False
@@ -177,8 +209,8 @@ def count_changed_ad_hoc_notes(conn: sqlite3.Connection) -> int:
     return changed
 
 
-def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int, int]:
-    """Return (eligible_idle_session_count, significant_growth_session_count)."""
+def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int, int, int]:
+    """Return (eligible_idle_sessions, regular_growth_sessions>=50KB, burst_growth_sessions>=300KB)."""
     processed = {
         row[0]: (row[1], row[2])
         for row in conn.execute(
@@ -188,7 +220,7 @@ def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int
 
     candidates: dict[str, Path] = {}
     for cid, tpath in conn.execute("SELECT conversation_id, transcript_path FROM pending_sessions"):
-        p = Path(tpath)
+        p = normalize_transcript_path(Path(tpath))
         if p.is_file():
             candidates[cid] = p
 
@@ -205,7 +237,8 @@ def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int
                 continue
 
     eligible = 0
-    significant = 0
+    regular_growth = 0
+    burst_growth = 0
     for cid, tpath in candidates.items():
         try:
             st = os.stat(tpath)
@@ -217,7 +250,7 @@ def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int
         # Skip tiny subagent / empty sessions (< 8KB)
         if st.st_size < 8192:
             continue
-        if is_dream_transcript(tpath):
+        if is_dream_or_subagent_transcript(tpath):
             continue
 
         prev_mtime, prev_size = processed.get(cid, (0.0, 0))
@@ -226,10 +259,12 @@ def inspect_eligible_sessions(conn: sqlite3.Connection, now: float) -> tuple[int
 
         eligible += 1
         delta = max(0, st.st_size - prev_size)
-        if delta >= LONG_SESSION_DELTA_BYTES:
-            significant += 1
+        if delta >= REGULAR_SESSION_DELTA_BYTES:
+            regular_growth += 1
+        if delta >= BURST_SESSION_DELTA_BYTES:
+            burst_growth += 1
 
-    return (eligible, significant)
+    return (eligible, regular_growth, burst_growth)
 
 
 def evaluate_gates(
@@ -237,7 +272,8 @@ def evaluate_gates(
     last_committed: int,
     last_triggered: int,
     eligible_sessions: int,
-    significant_sessions: int,
+    regular_growth_sessions: int,
+    burst_growth_sessions: int,
     changed_notes: int,
     new_codex_files: int,
 ) -> tuple[bool, str]:
@@ -247,28 +283,45 @@ def evaluate_gates(
     if since_trigger < TRIGGER_LOCK_SECONDS:
         return (False, f"skip:trigger_lock ({int(since_trigger)}s < {TRIGGER_LOCK_SECONDS}s)")
     if since_commit < COOLDOWN_SECONDS:
-        return (False, f"skip:cooldown ({since_commit/3600:.1f}h < 24.0h)")
+        return (False, f"skip:cooldown ({since_commit/3600:.1f}h < {COOLDOWN_SECONDS/3600:.1f}h)")
 
     any_change = (eligible_sessions + changed_notes + new_codex_files) > 0
     if not any_change:
         return (False, "skip:no_new_changes")
 
-    if eligible_sessions >= MIN_SESSIONS_GATE_A:
-        return (True, f"gate_a:sessions>={MIN_SESSIONS_GATE_A} (eligible={eligible_sessions})")
-    if significant_sessions >= 1 or changed_notes >= 1:
+    # Tier 1: Burst fast-track (>= 24h)
+    if (
+        eligible_sessions >= BURST_MIN_SESSIONS
+        or burst_growth_sessions >= 1
+        or changed_notes >= BURST_MIN_NOTES
+    ):
         return (
             True,
-            f"gate_b:long_session_or_note (significant_sessions={significant_sessions}, changed_notes={changed_notes})",
+            f"tier1_burst:>=24h (eligible={eligible_sessions}, burst_300kb={burst_growth_sessions}, notes={changed_notes})",
         )
+
+    # Tier 2: Regular cadence (>= 72h / 3 days)
+    if since_commit >= REGULAR_CADENCE_SECONDS:
+        if (
+            eligible_sessions >= REGULAR_MIN_SESSIONS
+            or regular_growth_sessions >= 1
+            or changed_notes >= REGULAR_MIN_NOTES
+        ):
+            return (
+                True,
+                f"tier2_regular:>=72h (eligible={eligible_sessions}, sig_50kb={regular_growth_sessions}, notes={changed_notes})",
+            )
+
+    # Tier 3: Weekly catch-up (>= 7d)
     if since_commit >= WEEKLY_CATCHUP_SECONDS:
         return (
             True,
-            f"gate_c:weekly_catchup ({since_commit/86400:.1f}d >= 7d, eligible={eligible_sessions}, codex={new_codex_files})",
+            f"tier3_weekly:>=7d ({since_commit/86400:.1f}d, eligible={eligible_sessions}, notes={changed_notes}, codex={new_codex_files})",
         )
 
     return (
         False,
-        f"skip:below_threshold (since_commit={since_commit/3600:.1f}h, eligible={eligible_sessions}, sig={significant_sessions}, notes={changed_notes})",
+        f"skip:below_threshold (since_commit={since_commit/3600:.1f}h, eligible={eligible_sessions}, sig_50kb={regular_growth_sessions}, burst_300kb={burst_growth_sessions}, notes={changed_notes})",
     )
 
 
@@ -291,7 +344,7 @@ def main() -> None:
                 set_meta(conn, "last_dream_committed_at", str(last_committed))
                 conn.commit()
         last_triggered = get_meta_int(conn, "last_gate_triggered_at", 0)
-        eligible_sessions, significant_sessions = inspect_eligible_sessions(conn, now)
+        eligible_sessions, regular_growth, burst_growth = inspect_eligible_sessions(conn, now)
         changed_notes = count_changed_ad_hoc_notes(conn)
         new_codex_files = count_new_codex_files()
 
@@ -300,7 +353,8 @@ def main() -> None:
         last_committed=last_committed,
         last_triggered=last_triggered,
         eligible_sessions=eligible_sessions,
-        significant_sessions=significant_sessions,
+        regular_growth_sessions=regular_growth,
+        burst_growth_sessions=burst_growth,
         changed_notes=changed_notes,
         new_codex_files=new_codex_files,
     )
@@ -316,7 +370,8 @@ def main() -> None:
         "metrics": {
             "hours_since_last_dream": round((now - last_committed) / 3600, 2) if last_committed else None,
             "eligible_idle_sessions": eligible_sessions,
-            "significant_growth_sessions": significant_sessions,
+            "regular_growth_sessions_50kb": regular_growth,
+            "burst_growth_sessions_300kb": burst_growth,
             "changed_ad_hoc_notes": changed_notes,
             "new_codex_files": new_codex_files,
         },
