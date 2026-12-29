@@ -46,6 +46,18 @@
 - [提示词模板](my-agent-memory/templates/)：Codex v2 蒸馏与归并模板及 `ad_hoc` 合并规则。
 - [配置示例](my-agent-memory/examples/)：`hooks.json` 与 `sidecar.json`（使用前将 `<HOME>` 替换为实际主目录）。
 
+## PaperBanana Vector
+
+融合 **PaperBanana** 顶会审美工作流（Claim & Retriever → Planner → Stylist → Visual Prototype → Critic）与 **4 层 Draw.io 自动描图矢量化重建** 的学术绘图技能，覆盖 Teaser、Overview、方法架构图、已有位图一键描图与 Python 矢量统计图，确保每张图最终都交付可编辑矢量源文件（`.drawio` / `.svg` / `.pdf`）。
+
+- [技能主入口](paperbanana-vector/SKILL.md)：4 种入口模式与 6 阶段闭环工作流。
+- [顶会审美与 2+1 字体规范](paperbanana-vector/references/aesthetic-guidelines.md)：固定 `Plus Jakarta Sans`（科技正文）+ `Comic Neue`（亲和标题）+ `Maple Mono`（等宽技术标签）字体契约与顶会构图原型。
+- [Draw.io 矢量描图规范](paperbanana-vector/references/drawio-vector-spec.md)：4 层描图法、内联 SVG 图标防踩坑（无 `;base64` 分号）、Unicode+HTML 数学排版与端口正交路由。
+- [Visual Critic 评分清单](paperbanana-vector/references/critic-rubric.md)：PaperBanana 4 维度 + 描图专项自检红线。
+- [预置资产](paperbanana-vector/assets/)：`palettes.yaml`（4 套论文级冻结色板 + 2+1 字体预设）与 `icons.json`（24 个极简科研矢量 SVG 图标）。
+- [本地脚本](paperbanana-vector/scripts/)：`validate_drawio.py`（XML/重叠/文本溢出/端口/色板/本机字体静态质检）、`render_drawio.py`（调用 Draw.io Desktop CLI 一键导出 `_preview.png`、`.svg` 与裁剪 `.pdf`）、`svg_icon_helper.py`（矢量图标动态换色编码）。
+- [ZIP 下载](paperbanana-vector.zip) / [Skill 分发包](paperbanana-vector.skill)：包含完整技能目录，二者内容一致。
+
 ## 使用
 
 将选用的 `lcc-paper-writing/`、`wkw-paper-writing/` 或 `paper-researcher/` 整个目录复制到目标工具的技能目录，例如项目的 `.agents/skills/` 或 `.claude/skills/`。支持技能名称调用的工具可使用 `$lcc-paper-writing`、`$wkw-paper-writing` 或 `$paper-researcher`。复制目录时保留 `reference/`（或 `references/`）、`scripts/` 和 `agents/`。

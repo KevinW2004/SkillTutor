@@ -1,0 +1,178 @@
+# PaperBanana-Vector Frozen Paper Style Contract (Typography + Palette)
+# Copy ONE chosen palette + typography block into the paper project as `paper-palette.yaml`
+# so Figure 1..N share identical semantic colors and typography without cross-figure drift.
+
+typography:
+  # Fixed 2+1 Typography System (lean, consistent, zero font bloat)
+  primary_tech: "Plus Jakarta Sans"    # Modern, airy, high-end academic sans-serif (body, cards, plots)
+  accent_friendly: "Comic Neue"        # Warm, approachable, semi-handwritten title/narrative accent
+  code_mono: "Maple Mono"              # Technical annotations only: [B, L, D], prompts, JSON, tokens
+  cjk_fallback: "LXGW WenKai"          # Optional Chinese fallback when figures include Chinese text
+  modes:
+    hybrid_default:
+      stage_title: "Comic Neue"        # Panel/stage headers & focal narrative titles
+      module_title: "Plus Jakarta Sans"
+      body_subtitle: "Plus Jakarta Sans"
+      edge_label: "Plus Jakarta Sans"
+      tech_tag: "Maple Mono"
+    tech_pure:
+      stage_title: "Plus Jakarta Sans"
+      module_title: "Plus Jakarta Sans"
+      body_subtitle: "Plus Jakarta Sans"
+      edge_label: "Plus Jakarta Sans"
+      tech_tag: "Maple Mono"
+    friendly_story:
+      stage_title: "Comic Neue"
+      module_title: "Comic Neue"
+      body_subtitle: "Plus Jakarta Sans"
+      edge_label: "Comic Neue"
+      tech_tag: "Maple Mono"
+
+palettes:
+  neurips_soft_pastel:
+    name: "NeurIPS Soft Pastel (Default)"
+    description: "Clean, low-saturation academic pastel tones with crisp darker borders. Ideal for Teaser, Overview, and Multi-Agent / Transformer pipelines."
+    canvas: "#FFFFFF"
+    text_primary: "#1E293B"
+    text_secondary: "#475569"
+    text_muted: "#64748B"
+    arrow_primary: "#334155"
+    arrow_muted: "#94A3B8"
+    zone_bg_light: "#F8FAFC"
+    zone_border: "#CBD5E1"
+    semantic:
+      input:
+        fill: "#ECFDF5"
+        stroke: "#10B981"
+        badge: "#059669"
+      backbone:
+        fill: "#EFF6FF"
+        stroke: "#3B82F6"
+        badge: "#2563EB"
+      ours_highlight:
+        fill: "#FFF7ED"
+        stroke: "#F97316"
+        badge: "#EA580C"
+      auxiliary:
+        fill: "#F5F3FF"
+        stroke: "#8B5CF6"
+        badge: "#7C3AED"
+      output:
+        fill: "#FEF2F2"
+        stroke: "#EF4444"
+        badge: "#DC2626"
+      neutral:
+        fill: "#F8FAFC"
+        stroke: "#94A3B8"
+        badge: "#475569"
+
+  okabe_ito_crisp:
+    name: "Okabe-Ito Colorblind-Safe Crisp"
+    description: "Strictly colorblind-safe academic palette paired with ultra-light tints for box fills and saturated Okabe-Ito hues for strokes and statistical curves."
+    canvas: "#FFFFFF"
+    text_primary: "#111827"
+    text_secondary: "#4B5563"
+    text_muted: "#6B7280"
+    arrow_primary: "#374151"
+    arrow_muted: "#9CA3AF"
+    zone_bg_light: "#F9FAFB"
+    zone_border: "#D1D5DB"
+    semantic:
+      input:
+        fill: "#E6F5F0"
+        stroke: "#009E73"
+        badge: "#007A59"
+      backbone:
+        fill: "#E8F4FC"
+        stroke: "#0072B2"
+        badge: "#005A8D"
+      ours_highlight:
+        fill: "#FDF0E6"
+        stroke: "#D55E00"
+        badge: "#B34E00"
+      auxiliary:
+        fill: "#FAF0F5"
+        stroke: "#CC79A7"
+        badge: "#A85986"
+      output:
+        fill: "#FEF8E6"
+        stroke: "#E69F00"
+        badge: "#B87E00"
+      neutral:
+        fill: "#F3F4F6"
+        stroke: "#9CA3AF"
+        badge: "#4B5563"
+
+  cool_slate_coral:
+    name: "Cool Slate & Coral Accent"
+    description: "High-restraint modern editorial style: mostly calm slate/ice-blue hierarchy with a single vivid coral accent reserved strictly for the paper's novel contribution."
+    canvas: "#FFFFFF"
+    text_primary: "#0F172A"
+    text_secondary: "#475569"
+    text_muted: "#64748B"
+    arrow_primary: "#334155"
+    arrow_muted: "#94A3B8"
+    zone_bg_light: "#F8FAFC"
+    zone_border: "#CBD5E1"
+    semantic:
+      input:
+        fill: "#F1F5F9"
+        stroke: "#64748B"
+        badge: "#475569"
+      backbone:
+        fill: "#E0F2FE"
+        stroke: "#0284C7"
+        badge: "#0369A1"
+      ours_highlight:
+        fill: "#FFF1F2"
+        stroke: "#E11D48"
+        badge: "#BE123C"
+      auxiliary:
+        fill: "#ECFEFF"
+        stroke: "#0891B2"
+        badge: "#0E7490"
+      output:
+        fill: "#FEF3C7"
+        stroke: "#D97706"
+        badge: "#B45309"
+      neutral:
+        fill: "#F8FAFC"
+        stroke: "#CBD5E1"
+        badge: "#64748B"
+
+  nature_muted:
+    name: "Nature / Science Muted Mineral"
+    description: "Warm, refined scientific journal tones inspired by Nature/Science infographics. Great for bio, interdisciplinary, and systems papers."
+    canvas: "#FFFFFF"
+    text_primary: "#1C1917"
+    text_secondary: "#57534E"
+    text_muted: "#78716C"
+    arrow_primary: "#44403C"
+    arrow_muted: "#A8A29E"
+    zone_bg_light: "#FAFAF9"
+    zone_border: "#D6D3D1"
+    semantic:
+      input:
+        fill: "#F0F7F4"
+        stroke: "#3B8B6E"
+        badge: "#2C6E56"
+      backbone:
+        fill: "#EEF4F8"
+        stroke: "#3B719F"
+        badge: "#2C567A"
+      ours_highlight:
+        fill: "#FBF0EC"
+        stroke: "#C85A32"
+        badge: "#A14524"
+      auxiliary:
+        fill: "#F4F0F7"
+        stroke: "#7A5B95"
+        badge: "#5E4475"
+      output:
+        fill: "#FBF7EB"
+        stroke: "#B88A2E"
+        badge: "#926C20"
+      neutral:
+        fill: "#F5F5F4"
+        stroke: "#A8A29E"
+        badge: "#57534E"

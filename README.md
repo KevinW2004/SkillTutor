@@ -17,6 +17,7 @@
 - [WKW Paper Writing](<我的 skill/wkw-paper-writing/SKILL.md>)：结合写作与 AI 审稿研究，改善贡献和证据的表达，并提供可选的读后复述检查。
 - [Paper Researcher](<我的 skill/paper-researcher/SKILL.md>)：中文论文解读、全量引用图景分析与领域引用树探索技能，基于 [pengbo807/Paper-Researcher](https://github.com/pengbo807/Paper-Researcher) 改为内置 `uv run` 本地脚本（免 MCP 配置）。
 - [My Agent Memory](<我的 skill/my-agent-memory/README.md>)：跨 Agent 渐进式共享记忆系统（`~/.agents/memory/`），含 Skill、Codex v2 模板、Antigravity Hooks 与 0-token 门控 Auto-Dream 整套脚本。
+- [PaperBanana Vector](<我的 skill/paperbanana-vector/SKILL.md>)：融合 PaperBanana 顶会审美流程与 4 层 Draw.io 自动描图矢量重建的学术绘图工作流（固定 2+1 字体契约 `Plus Jakarta Sans` + `Comic Neue` + `Maple Mono`，内置静态校验、SVG 图标库与无头导出 `.drawio`/`.svg`/`.pdf`）。
 
 ## 📖 推荐阅读
 
